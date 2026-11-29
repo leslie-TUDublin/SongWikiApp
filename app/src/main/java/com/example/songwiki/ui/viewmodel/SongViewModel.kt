@@ -2,6 +2,7 @@ package com.example.songwiki.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.songwiki.data.local.Author
 import com.example.songwiki.data.local.Song
 import com.example.songwiki.data.repository.DataResult
 import com.example.songwiki.data.repository.SongRepository
@@ -32,6 +33,10 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
     // Holds the current text entered in the search bar.
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    // Holds the song that is currently being edited (null if we are creating a new one).
+    private val _songToEdit = MutableStateFlow<Song?>(null)
+    val songToEdit: StateFlow<Song?> = _songToEdit.asStateFlow()
 
     // ============================================================================
     // INITIALIZATION
@@ -76,6 +81,15 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
         }
     }
 
+    // Sets the song to be edited. If null, the UI knows it's creating a new song.
+    fun setSongToEdit(song: Song?) {
+        _songToEdit.value = song
+    }
+
+    // ============================================================================
+    // CREATE (Insert) OPERATIONS
+    // ============================================================================
+
     // Adds a new song to the database and handles the DataResult (Success/Error).
     fun addSong(song: Song) {
         viewModelScope.launch {
@@ -93,6 +107,108 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
         }
     }
 
+    // Adds a song along with an author. Creates the author if they don't exist.
+    fun addSongWithAuthor(title: String, lyrics: String, context: String, rating: Int, authorName: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                // 1. Check if author exists
+                val existingAuthor = repository.getAuthorByName(authorName)
+
+                val authorId: Int
+                if (existingAuthor is DataResult.Success) {
+                    authorId = existingAuthor.data.id
+                } else {
+                    // 2. Create new author if not found
+                    val newAuthor = Author(fullName = authorName, country = "Unknown")
+                    val newAuthorResult = repository.insertAuthor(newAuthor)
+                    if (newAuthorResult is DataResult.Success) {
+                        authorId = newAuthorResult.data.toInt()
+                    } else {
+                        _errorMessage.value = "Failed to create author."
+                        _isLoading.value = false
+                        return@launch
+                    }
+                }
+
+                // 3. Create the song
+                val newSong = Song(
+                    title = title,
+                    originalLyrics = lyrics,
+                    context = context,
+                    rating = rating,
+                    authorId = authorId,
+                    ownerId = 1 // Hardcoded admin ID for now
+                )
+
+                when (val result = repository.insertSong(newSong)) {
+                    is DataResult.Success -> {
+                        _isLoading.value = false
+                        loadSongs() // Refresh list
+                    }
+                    is DataResult.Error -> {
+                        _isLoading.value = false
+                        _errorMessage.value = result.message
+                    }
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = "Error: ${e.message}"
+                _isLoading.value = false
+            }
+        }
+    }
+
+    // ============================================================================
+    // UPDATE OPERATIONS
+    // ============================================================================
+
+    // Updates an existing song and handles the DataResult (Success/Error).
+    fun updateExistingSong(title: String, lyrics: String, context: String, rating: Int, authorName: String, originalSong: Song) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                // Check if author exists (or create if new)
+                val existingAuthor = repository.getAuthorByName(authorName)
+                val authorId: Int
+                if (existingAuthor is DataResult.Success) {
+                    authorId = existingAuthor.data.id
+                } else {
+                    val newAuthor = Author(fullName = authorName, country = "Unknown")
+                    val newAuthorResult = repository.insertAuthor(newAuthor)
+                    authorId = (newAuthorResult as DataResult.Success).data.toInt()
+                }
+
+                // Create the updated song object
+                val updatedSong = originalSong.copy(
+                    title = title,
+                    originalLyrics = lyrics,
+                    context = context,
+                    rating = rating,
+                    authorId = authorId
+                )
+
+                when (val result = repository.updateSong(updatedSong)) {
+                    is DataResult.Success -> {
+                        _isLoading.value = false
+                        loadSongs() // Refresh list
+                        _songToEdit.value = null // Reset edit mode
+                    }
+                    is DataResult.Error -> {
+                        _isLoading.value = false
+                        _errorMessage.value = result.message
+                    }
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = "Error updating: ${e.message}"
+                _isLoading.value = false
+            }
+        }
+    }
+
+    // ============================================================================
+    // DELETE OPERATIONS
+    // ============================================================================
+
     // Deletes a song from the database and handles the DataResult (Success/Error).
     fun deleteSong(song: Song) {
         viewModelScope.launch {
@@ -106,6 +222,10 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
             }
         }
     }
+
+    // ============================================================================
+    // UTILITY FUNCTIONS
+    // ============================================================================
 
     // Clears the error message from the UI state (so the UI can hide the error dialog).
     fun clearError() {
