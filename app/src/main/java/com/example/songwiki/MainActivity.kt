@@ -7,16 +7,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.songwiki.ui.screens.AddEditSongScreen
-import com.example.songwiki.ui.screens.HomeScreen
-import com.example.songwiki.ui.screens.LoginScreen
-import com.example.songwiki.ui.screens.SongListScreen
+import com.example.songwiki.ui.screens.*
 import com.example.songwiki.ui.theme.SongWikiTheme
 import com.example.songwiki.ui.viewmodel.SongViewModel
 import com.example.songwiki.ui.viewmodel.ViewModelFactory
@@ -36,14 +35,12 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation() {
     val navController = rememberNavController()
     val context = LocalContext.current
-
-    // The Factory creates the ViewModel once, and all screens share it
     val songViewModel: SongViewModel = viewModel(factory = ViewModelFactory(context))
 
     Scaffold { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "login", // Start at the Bouncer's door
+            startDestination = "login",
             modifier = Modifier.padding(innerPadding)
         ) {
             // 1. Login Route
@@ -51,16 +48,33 @@ fun AppNavigation() {
                 LoginScreen(
                     songViewModel = songViewModel,
                     onLoginSuccess = {
-                        // If login is successful, go to home and CLEAR the login screen from history
                         navController.navigate("home") {
                             popUpTo("login") { inclusive = true }
                         }
                     },
-                    onNavigateToRegister = { /* To be added later */ }
+                    onNavigateToRegister = {
+                        navController.navigate("register")
+                    }
                 )
             }
 
-            // 2. Home Route
+            // 2. Register Route (NEW)
+            composable("register") {
+                RegisterScreen(
+                    songViewModel = songViewModel,
+                    onRegisterSuccess = {
+                        // After successful registration, go back to login
+                        navController.navigate("login") {
+                            popUpTo("register") { inclusive = true }
+                        }
+                    },
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            // 3. Home Route
             composable("home") {
                 HomeScreen(
                     onNavigateToSongList = { navController.navigate("song_list") },
@@ -73,20 +87,41 @@ fun AppNavigation() {
                 )
             }
 
-            // Placeholders for next screens
+            // 4. Song List Route
             composable("song_list") {
                 SongListScreen(
                     songViewModel = songViewModel,
                     onNavigateToAddSong = { navController.navigate("add_song") },
+                    onNavigateToEditSong = { navController.navigate("add_song") },
+                    onNavigateToDetail = { song ->
+                        navController.navigate("song_detail/${song.id}")
+                    },
                     onNavigateBack = { navController.navigate("home") }
                 )
             }
 
+            // 5. Add/Edit Route
             composable("add_song") {
                 AddEditSongScreen(
                     songViewModel = songViewModel,
                     onNavigateBack = { navController.navigate("song_list") }
                 )
+            }
+
+            // 6. Song Detail Route
+            composable("song_detail/{songId}") { backStackEntry ->
+                val songId = backStackEntry.arguments?.getString("songId")?.toIntOrNull()
+                val songs by songViewModel.songs.collectAsState()
+                val selectedSong = songs.find { it.id == songId }
+
+                if (selectedSong != null) {
+                    SongDetailScreen(
+                        song = selectedSong,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                } else {
+                    Text("Song not found")
+                }
             }
         }
     }

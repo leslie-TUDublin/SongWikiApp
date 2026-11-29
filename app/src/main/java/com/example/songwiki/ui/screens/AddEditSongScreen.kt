@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.songwiki.ui.viewmodel.SongViewModel
+import androidx.compose.material3.TopAppBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,13 +52,29 @@ fun AddEditSongScreen(
         return words.any { word -> word.any { char -> char in vowels } }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (isEditing) "Edit Song" else "Add New Song") },
+                navigationIcon = {
+                    TextButton(onClick = {
+                        songViewModel.setSongToEdit(null)
+                        onNavigateBack()
+                    }) {
+                        Text("Back")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
         Text(if (isEditing) "Edit Song" else "Add New Song", fontSize = 28.sp)
 
         OutlinedTextField(
@@ -150,4 +167,4 @@ fun AddEditSongScreen(
             Text("Cancel")
         }
     }
-}
+} }

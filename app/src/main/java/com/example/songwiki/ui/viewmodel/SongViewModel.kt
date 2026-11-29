@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.songwiki.data.local.Author
 import com.example.songwiki.data.local.Song
+import com.example.songwiki.data.local.User
 import com.example.songwiki.data.repository.DataResult
 import com.example.songwiki.data.repository.SongRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,7 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
-    // Holds the current text entered in the search bar.
+    // Holds the current text entered in the search bar (Restored from old version!).
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
@@ -48,109 +49,94 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
     }
 
     // ============================================================================
+    // AUTHENTICATION OPERATIONS (The "Bouncer" checking IDs at the door)
+    // ============================================================================
+
+    // Checks if username and password match a record in the database.
+    // Uses a callback (onResult) to tell the UI whether to navigate forward or show an error.
+    fun loginUser(username: String, password: String, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val user = repository.loginUser(username, password)
+                _isLoading.value = false
+                onResult(user != null) // true if user exists, false otherwise
+            } catch (e: Exception) {
+                _isLoading.value = false
+                onResult(false)
+            }
+        }
+    }
+
+    // Registers a new user in the database.
+    // Returns (true, null) on success, or (false, "Error message") if something goes wrong.
+    fun registerUser(username: String, password: String, onResult: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                // Create new user (isAdmin = false by default for regular sign-ups)
+                val newUser = User(username = username, password = password, isAdmin = false)
+
+                // NOTE: Make sure your DAO/Repository rejects duplicate usernames!
+                val success = repository.registerUser(newUser)
+
+                _isLoading.value = false
+                if (success) {
+                    onResult(true, null)
+                } else {
+                    onResult(false, "Username already exists or failed to create user.")
+                }
+            } catch (e: Exception) {
+                _isLoading.value = false
+                onResult(false, "Error: ${e.message}")
+            }
+        }
+    }
+
+    // ============================================================================
     // SONG OPERATIONS (The "DJ" mixing the tracks)
     // ============================================================================
 
     // Fetches all songs from the Repository and updates the UI state.
-    // Uses viewModelScope to launch a coroutine (non-blocking background work).
     fun loadSongs() {
         viewModelScope.launch {
             _isLoading.value = true
-            _errorMessage.value = null
-
-            repository.getAllSongs()
-                .collect { songList ->
-                    _songs.value = songList
-                    _isLoading.value = false
-                }
-        }
-    }
-
-    // Updates the search query and fetches matching songs from the Repository.
-    fun updateSearchQuery(query: String) {
-        _searchQuery.value = query
-        viewModelScope.launch {
-            if (query.isEmpty()) {
-                loadSongs() // Reload all songs if search bar is empty
-            } else {
-                repository.searchSongs(query)
-                    .collect { songList ->
-                        _songs.value = songList
-                    }
+            repository.getAllSongs().collect { songList ->
+                _songs.value = songList
+                _isLoading.value = false
             }
         }
     }
 
-    // Sets the song to be edited. If null, the UI knows it's creating a new song.
+    // Sets which song the user clicked to edit (or null to clear).
     fun setSongToEdit(song: Song?) {
         _songToEdit.value = song
     }
 
-    // ============================================================================
-    // CREATE (Insert) OPERATIONS
-    // ============================================================================
-
-    // Adds a new song to the database and handles the DataResult (Success/Error).
-    fun addSong(song: Song) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            when (val result = repository.insertSong(song)) {
-                is DataResult.Success -> {
-                    _isLoading.value = false
-                    loadSongs() // Refresh the list after adding
-                }
-                is DataResult.Error -> {
-                    _isLoading.value = false
-                    _errorMessage.value = result.message // Throw the error ball to the UI
-                }
-            }
-        }
-    }
-
-    // Adds a song along with an author. Creates the author if they don't exist.
+    // Finds an existing author or creates a new one, then saves the new song to the DB.
     fun addSongWithAuthor(title: String, lyrics: String, context: String, rating: Int, authorName: String) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // 1. Check if author exists
                 val existingAuthor = repository.getAuthorByName(authorName)
-
-                val authorId: Int
-                if (existingAuthor is DataResult.Success) {
-                    authorId = existingAuthor.data.id
+                val authorId = if (existingAuthor is DataResult.Success) {
+                    existingAuthor.data.id
                 } else {
-                    // 2. Create new author if not found
                     val newAuthor = Author(fullName = authorName, country = "Unknown")
-                    val newAuthorResult = repository.insertAuthor(newAuthor)
-                    if (newAuthorResult is DataResult.Success) {
-                        authorId = newAuthorResult.data.toInt()
-                    } else {
-                        _errorMessage.value = "Failed to create author."
-                        _isLoading.value = false
-                        return@launch
-                    }
+                    (repository.insertAuthor(newAuthor) as DataResult.Success).data.toInt()
                 }
 
-                // 3. Create the song
                 val newSong = Song(
                     title = title,
                     originalLyrics = lyrics,
                     context = context,
                     rating = rating,
                     authorId = authorId,
-                    ownerId = 1 // Hardcoded admin ID for now
+                    ownerId = 1
                 )
-
-                when (val result = repository.insertSong(newSong)) {
-                    is DataResult.Success -> {
-                        _isLoading.value = false
-                        loadSongs() // Refresh list
-                    }
-                    is DataResult.Error -> {
-                        _isLoading.value = false
-                        _errorMessage.value = result.message
-                    }
-                }
+                repository.insertSong(newSong)
+                _isLoading.value = false
+                loadSongs()
             } catch (e: Exception) {
                 _errorMessage.value = "Error: ${e.message}"
                 _isLoading.value = false
@@ -158,27 +144,19 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
         }
     }
 
-    // ============================================================================
-    // UPDATE OPERATIONS
-    // ============================================================================
-
-    // Updates an existing song and handles the DataResult (Success/Error).
+    // Updates an existing song's details and links it to the updated/existing author.
     fun updateExistingSong(title: String, lyrics: String, context: String, rating: Int, authorName: String, originalSong: Song) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // Check if author exists (or create if new)
                 val existingAuthor = repository.getAuthorByName(authorName)
-                val authorId: Int
-                if (existingAuthor is DataResult.Success) {
-                    authorId = existingAuthor.data.id
+                val authorId = if (existingAuthor is DataResult.Success) {
+                    existingAuthor.data.id
                 } else {
                     val newAuthor = Author(fullName = authorName, country = "Unknown")
-                    val newAuthorResult = repository.insertAuthor(newAuthor)
-                    authorId = (newAuthorResult as DataResult.Success).data.toInt()
+                    (repository.insertAuthor(newAuthor) as DataResult.Success).data.toInt()
                 }
 
-                // Create the updated song object
                 val updatedSong = originalSong.copy(
                     title = title,
                     originalLyrics = lyrics,
@@ -186,18 +164,10 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
                     rating = rating,
                     authorId = authorId
                 )
-
-                when (val result = repository.updateSong(updatedSong)) {
-                    is DataResult.Success -> {
-                        _isLoading.value = false
-                        loadSongs() // Refresh list
-                        _songToEdit.value = null // Reset edit mode
-                    }
-                    is DataResult.Error -> {
-                        _isLoading.value = false
-                        _errorMessage.value = result.message
-                    }
-                }
+                repository.updateSong(updatedSong)
+                _isLoading.value = false
+                loadSongs()
+                _songToEdit.value = null
             } catch (e: Exception) {
                 _errorMessage.value = "Error updating: ${e.message}"
                 _isLoading.value = false
@@ -205,29 +175,15 @@ class SongViewModel(private val repository: SongRepository) : ViewModel() {
         }
     }
 
-    // ============================================================================
-    // DELETE OPERATIONS
-    // ============================================================================
-
-    // Deletes a song from the database and handles the DataResult (Success/Error).
+    // Removes a song from the database and refreshes the list.
     fun deleteSong(song: Song) {
         viewModelScope.launch {
-            when (val result = repository.deleteSong(song)) {
-                is DataResult.Success -> {
-                    loadSongs() // Refresh the list after deletion
-                }
-                is DataResult.Error -> {
-                    _errorMessage.value = result.message // Show the error to the user
-                }
-            }
+            repository.deleteSong(song)
+            loadSongs()
         }
     }
 
-    // ============================================================================
-    // UTILITY FUNCTIONS
-    // ============================================================================
-
-    // Clears the error message from the UI state (so the UI can hide the error dialog).
+    // Clears the current error message after the UI has shown it.
     fun clearError() {
         _errorMessage.value = null
     }
