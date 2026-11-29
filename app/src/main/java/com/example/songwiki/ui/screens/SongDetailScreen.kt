@@ -6,9 +6,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.songwiki.R
 import com.example.songwiki.data.LyricsApi
 import com.example.songwiki.data.local.Song
 import kotlinx.coroutines.launch
@@ -20,6 +22,9 @@ fun SongDetailScreen(
     song: Song,
     onNavigateBack: () -> Unit
 ) {
+    // ============================================================================
+    // UI STATE & NETWORK VARIABLES
+    // ============================================================================
     // State for manual artist name input required by the Lyrics.ovh API
     var artistInput by remember { mutableStateOf("") }
 
@@ -33,13 +38,17 @@ fun SongDetailScreen(
     // Remember the Retrofit API instance across recompositions
     val lyricsApi = remember { LyricsApi.create() }
 
+    // ============================================================================
+    // SCREEN LAYOUT
+    // ============================================================================
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Song Details") },
+                // Localized Screen Title ("Song Details")
+                title = { Text(stringResource(R.string.song_details_title)) },
                 navigationIcon = {
                     TextButton(onClick = onNavigateBack) {
-                        Text("Back")
+                        Text(stringResource(R.string.back_button))
                     }
                 }
             )
@@ -52,7 +61,9 @@ fun SongDetailScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            // --- LOCAL DATABASE DETAILS ---
+            // ============================================================================
+            // LOCAL DATABASE DETAILS (From Room DB)
+            // ============================================================================
             Text(text = song.title, fontSize = 32.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -62,7 +73,8 @@ fun SongDetailScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(text = "Local Lyrics:", fontWeight = FontWeight.Bold)
+            // Localized label ("Local Lyrics:")
+            Text(text = stringResource(R.string.local_lyrics_label), fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(4.dp))
             Text(text = song.originalLyrics, fontSize = 16.sp)
 
@@ -70,9 +82,11 @@ fun SongDetailScreen(
             HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
-            // --- ONLINE LYRICS SEARCH SECTION ---
+            // ============================================================================
+            // ONLINE LYRICS SEARCH SECTION (Retrofit REST API)
+            // ============================================================================
             Text(
-                text = "Online Lyrics Lookup",
+                text = stringResource(R.string.online_lookup_title),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -85,7 +99,7 @@ fun SongDetailScreen(
                     artistInput = it
                     errorMessage = null // Clear previous errors when user types
                 },
-                label = { Text("Enter Artist Name (e.g., Coldplay, Queen)") },
+                label = { Text(stringResource(R.string.enter_artist_hint)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -95,7 +109,7 @@ fun SongDetailScreen(
             // Button to trigger the Retrofit network request
             Button(
                 onClick = {
-                    // Validate that the user entered an artist name before calling the API
+                    // Foolproofing: Validate that the user entered an artist name before calling the API
                     if (artistInput.isBlank()) {
                         errorMessage = "Please enter an artist name first."
                         return@Button
@@ -140,11 +154,13 @@ fun SongDetailScreen(
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
-                    Text("Search Lyrics Online (Network)", fontSize = 18.sp)
+                    Text(stringResource(R.string.search_lyrics_button), fontSize = 18.sp)
                 }
             }
 
-            // --- NETWORK RESPONSE DISPLAY ---
+            // ============================================================================
+            // NETWORK RESPONSE DISPLAY
+            // ============================================================================
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
@@ -157,7 +173,7 @@ fun SongDetailScreen(
             if (fetchedLyrics != null) {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "Lyrics from Internet:",
+                    text = stringResource(R.string.lyrics_from_internet),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 18.sp
@@ -165,6 +181,9 @@ fun SongDetailScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(text = fetchedLyrics!!, fontSize = 16.sp)
             }
+
+            // Extra bottom padding so the last lines scroll cleanly above the screen edge
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }

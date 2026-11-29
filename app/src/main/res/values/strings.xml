@@ -1,3 +1,43 @@
 <resources>
     <string name="app_name">SongWiki</string>
+    <string name="back_button">Back</string>
+    <string name="cancel_button">Cancel</string>
+
+    <!-- Home Screen -->
+    <string name="view_all_songs">View All Songs</string>
+    <string name="add_new_song">Add New Song</string>
+    <string name="login_register">Login / Register</string>
+
+    <!-- Song List Screen -->
+    <string name="song_library_title">SongWiki Library</string>
+    <string name="shake_hint">Tip: Shake your phone for a random song!</string>
+
+    <!-- Login & Register Screens -->
+    <string name="login_title">Welcome to SongWiki</string>
+    <string name="login_button">Log In</string>
+    <string name="no_account_register">Don\'t have an account? Register</string>
+    <string name="create_account_title">Create an Account</string>
+    <string name="username_label">Username (letters + numbers)</string>
+    <string name="password_label">Password (min 4 chars)</string>
+    <string name="confirm_password_label">Confirm Password</string>
+    <string name="register_button">Register</string>
+    <string name="already_have_account">Already have an account? Log In</string>
+
+    <!-- Add/Edit Song Screen -->
+    <string name="edit_song_title">Edit Song</string>
+    <string name="song_title_label">Song Title *</string>
+    <string name="author_name_label">Author Name *</string>
+    <string name="original_lyrics_label">Original Lyrics *</string>
+    <string name="historical_context_label">Historical Context</string>
+    <string name="rating_label">Rating (1-5)</string>
+    <string name="update_song_button">Update Song</string>
+    <string name="save_song_button">Save Song</string>
+
+    <!-- Song Detail Screen -->
+    <string name="song_details_title">Song Details</string>
+    <string name="local_lyrics_label">Local Lyrics:</string>
+    <string name="online_lookup_title">Online Lyrics Lookup</string>
+    <string name="enter_artist_hint">Enter Artist Name (e.g., Coldplay, Queen)</string>
+    <string name="search_lyrics_button">Search Lyrics Online (Network)</string>
+    <string name="lyrics_from_internet">Lyrics from Internet:</string>
 </resources>

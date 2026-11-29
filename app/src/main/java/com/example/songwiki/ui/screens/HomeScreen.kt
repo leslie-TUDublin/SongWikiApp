@@ -1,6 +1,5 @@
 package com.example.songwiki.ui.screens
 
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -8,9 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.songwiki.R
 
 @Composable
 fun HomeScreen(
@@ -28,7 +29,7 @@ fun HomeScreen(
     ) {
         // High contrast title (Accessibility)
         Text(
-            text = "SongWiki",
+            text = stringResource(R.string.app_name),
             fontSize = 40.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -44,7 +45,7 @@ fun HomeScreen(
                 .height(60.dp), // Ensures touch target is > 48dp
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text(text = "View All Songs", fontSize = 20.sp)
+            Text(text = stringResource(R.string.view_all_songs), fontSize = 20.sp)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -57,7 +58,7 @@ fun HomeScreen(
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)) // High contrast green
         ) {
-            Text(text = "Add New Song", fontSize = 20.sp, color = Color.White)
+            Text(text = stringResource(R.string.add_new_song), fontSize = 20.sp, color = Color.White)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -69,7 +70,7 @@ fun HomeScreen(
                 .height(60.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text(text = "Login / Register", fontSize = 20.sp)
+            Text(text = stringResource(R.string.login_register), fontSize = 20.sp)
         }
     }
 }

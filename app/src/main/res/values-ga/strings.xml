@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">SongWiki</string>
+    <string name="back_button">Ar ais</string>
+    <string name="cancel_button">Cealaigh</string>
+
+    <!-- Home Screen -->
+    <string name="view_all_songs">Féach ar na hAmhráin Uile</string>
+    <string name="add_new_song">Cuir Amhrán Nua Leis</string>
+    <string name="login_register">Logáil isteach / Cláraigh</string>
+
+    <!-- Song List Screen -->
+    <string name="song_library_title">Leabharlann SongWiki</string>
+    <string name="shake_hint">Leid: Croith do ghuthán le haghaidh amhrán randamach!</string>
+
+    <!-- Login & Register Screens -->
+    <string name="login_title">Fáilte go SongWiki</string>
+    <string name="login_button">Logáil isteach</string>
+    <string name="no_account_register">Níl cuntas agat? Cláraigh</string>
+    <string name="create_account_title">Cruthaigh cuntas</string>
+    <string name="username_label">Ainm úsáideora (litreacha + uimhreacha)</string>
+    <string name="password_label">Pasfhocal (4 charachtar ar a laghad)</string>
+    <string name="confirm_password_label">Deimhnigh an pasfhocal</string>
+    <string name="register_button">Cláraigh</string>
+    <string name="already_have_account">An bhfuil cuntas agat cheana? Logáil isteach</string>
+
+    <!-- Add/Edit Song Screen -->
+    <string name="edit_song_title">Cuir Amhrán in Eagar</string>
+    <string name="song_title_label">Teideal an Amhráin *</string>
+    <string name="author_name_label">Ainm an Údair *</string>
+    <string name="original_lyrics_label">Liricí Bunaidh *</string>
+    <string name="historical_context_label">Comhthéacs Stairiúil</string>
+    <string name="rating_label">Rátáil (1-5)</string>
+    <string name="update_song_button">Nuashonraigh an tAmhrán</string>
+    <string name="save_song_button">Sábháil an tAmhrán</string>
+
+    <!-- Song Detail Screen -->
+    <string name="song_details_title">Sonraí an Amhráin</string>
+    <string name="local_lyrics_label">Liricí Áitiúla:</string>
+    <string name="online_lookup_title">Cuardach Liricí Ar Líne</string>
+    <string name="enter_artist_hint">Ainm an Ealaíontóra (m.sh. Coldplay, Queen)</string>
+    <string name="search_lyrics_button">Cuardaigh Liricí Ar Líne (Líonra)</string>
+    <string name="lyrics_from_internet">Liricí ón Idirlíon:</string>
+</resources>

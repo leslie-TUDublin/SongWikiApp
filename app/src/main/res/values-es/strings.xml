@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">SongWiki</string>
+    <string name="back_button">Atrás</string>
+    <string name="cancel_button">Cancelar</string>
+
+    <!-- Home Screen -->
+    <string name="view_all_songs">Ver todas las canciones</string>
+    <string name="add_new_song">Añadir nueva canción</string>
+    <string name="login_register">Iniciar sesión / Registrarse</string>
+
+    <!-- Song List Screen -->
+    <string name="song_library_title">Biblioteca SongWiki</string>
+    <string name="shake_hint">Consejo: ¡Agita tu teléfono para una canción aleatoria!</string>
+
+    <!-- Login & Register Screens -->
+    <string name="login_title">Bienvenido a SongWiki</string>
+    <string name="login_button">Iniciar sesión</string>
+    <string name="no_account_register">¿No tienes cuenta? Regístrate</string>
+    <string name="create_account_title">Crear una cuenta</string>
+    <string name="username_label">Usuario (letras + números)</string>
+    <string name="password_label">Contraseña (mín. 4 caracteres)</string>
+    <string name="confirm_password_label">Confirmar contraseña</string>
+    <string name="register_button">Registrarse</string>
+    <string name="already_have_account">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Add/Edit Song Screen -->
+    <string name="edit_song_title">Editar canción</string>
+    <string name="song_title_label">Título de la canción *</string>
+    <string name="author_name_label">Nombre del autor *</string>
+    <string name="original_lyrics_label">Letra original *</string>
+    <string name="historical_context_label">Contexto histórico</string>
+    <string name="rating_label">Calificación (1-5)</string>
+    <string name="update_song_button">Actualizar canción</string>
+    <string name="save_song_button">Guardar canción</string>
+
+    <!-- Song Detail Screen -->
+    <string name="song_details_title">Detalles de la canción</string>
+    <string name="local_lyrics_label">Letra local:</string>
+    <string name="online_lookup_title">Búsqueda de letra en línea</string>
+    <string name="enter_artist_hint">Nombre del artista (ej., Coldplay, Queen)</string>
+    <string name="search_lyrics_button">Buscar letra en línea (Red)</string>
+    <string name="lyrics_from_internet">Letra desde Internet:</string>
+</resources>
